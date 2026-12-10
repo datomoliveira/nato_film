@@ -654,12 +654,14 @@ export default function CarModel({
       {([1, -1] as const).map((side) => {
         const zB = side * (glassW / 2 - 0.02);
         const zT = side * (roofW / 2 - 0.02);
+        const zAB = side * ((glassW - 0.22) / 2);
+        const zAT = side * ((roofW - 0.12) / 2);
         return (
           <group key={`pillar-${side}`}>
-            {/* A-pillar sits where windshield meets front side glass */}
+            {/* A-pillar sits exactly on the windshield / side glass seam */}
             <Beam
-              a={[spec.cowl + 0.035, spec.belt + 0.005, zB]}
-              b={[spec.wsTop + 0.045, spec.roof - 0.01, zT]}
+              a={[spec.cowl + 0.05, spec.belt + 0.005, zAB]}
+              b={[spec.wsTop + 0.055, spec.roof - 0.01, zAT]}
               radius={0.05}
               material={paintMat}
             />
