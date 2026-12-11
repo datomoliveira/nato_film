@@ -6,9 +6,10 @@ import Specimen from "./Specimen";
 const CarStage = lazy(() => import("../three/CarStage"));
 
 const HERO_CAR = {
-  body: "sedan" as const,
+  body: "suv" as const,
   film: FILMS[3],
   frontVlt: 70,
+  sideVlt: 35,
   rearVlt: 35,
   paint: "#24261f",
 };
@@ -33,7 +34,7 @@ export default function Hero({ ready }: { ready: boolean }) {
 
             <div className="hero__foot">
               <p className="hero__sub">
-                Cinco tecnologias de película, uma curva de luz. Escolha o quanto de sol
+                Quatro tecnologias de película, uma curva de luz. Escolha o quanto de sol
                 entra no seu carro, veja em 3D e saia com <strong>10 anos de garantia</strong>{" "}
                 — dentro da norma, sem metálico, sem achismo.
               </p>
@@ -85,6 +86,7 @@ export default function Hero({ ready }: { ready: boolean }) {
                     body={HERO_CAR.body}
                     film={HERO_CAR.film}
                     frontVlt={HERO_CAR.frontVlt}
+                    sideVlt={HERO_CAR.sideVlt}
                     rearVlt={HERO_CAR.rearVlt}
                     paint={HERO_CAR.paint}
                   />
@@ -97,16 +99,16 @@ export default function Hero({ ready }: { ready: boolean }) {
 
               <dl className="stage-readout" aria-label="Película em exibição">
                 <div>
-                  <dt>Dianteiro</dt>
+                  <dt>Para-brisa</dt>
                   <dd>G70 · 70%</dd>
+                </div>
+                <div>
+                  <dt>Laterais</dt>
+                  <dd>G35 · 35%</dd>
                 </div>
                 <div>
                   <dt>Traseiro</dt>
                   <dd>G35 · 35%</dd>
-                </div>
-                <div>
-                  <dt>Película</dt>
-                  <dd>Nano Cerâmica</dd>
                 </div>
               </dl>
             </div>

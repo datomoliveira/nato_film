@@ -11,7 +11,6 @@ export interface Film {
   uv: number;
   tser: number;
   warranty: number;
-  basePrice: number;
   tone: string;
   sheen: string;
   blurb: string;
@@ -36,7 +35,6 @@ export const FILMS: Film[] = [
     uv: 99,
     tser: 32,
     warranty: 3,
-    basePrice: 390,
     tone: "#2a1c13",
     sheen: "#8a6a4b",
     blurb:
@@ -53,7 +51,6 @@ export const FILMS: Film[] = [
     uv: 99,
     tser: 46,
     warranty: 5,
-    basePrice: 590,
     tone: "#1c1a17",
     sheen: "#6f6a5f",
     blurb:
@@ -70,7 +67,6 @@ export const FILMS: Film[] = [
     uv: 99,
     tser: 56,
     warranty: 7,
-    basePrice: 790,
     tone: "#171714",
     sheen: "#5c5d55",
     blurb:
@@ -87,7 +83,6 @@ export const FILMS: Film[] = [
     uv: 99.9,
     tser: 71,
     warranty: 10,
-    basePrice: 1190,
     tone: "#141817",
     sheen: "#7d8a80",
     blurb:
@@ -121,17 +116,6 @@ export const VLT_INFO: Record<Vlt, { g: string; note: string }> = {
   70: { g: "G70", note: "Transparência legal para para-brisa e dianteiras." },
 };
 
-export function formatBRL(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-export function estimatePrice(film: Film, body: Body) {
-  return Math.round((film.basePrice * body.multiplier) / 10) * 10;
-}
 
 export const WHATSAPP = "5511999999999";
 export const STUDIO_EMAIL = "atelie@sombra.studio";

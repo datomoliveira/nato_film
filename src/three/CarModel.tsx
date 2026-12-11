@@ -15,7 +15,15 @@ import {
   vignetteColor,
 } from "./specs";
 
+const FILM_LOOK: Record<Film["key"], { tint: string; roughness: number; clearcoat: number; env: number; metalness: number; smoke: number }> = {
+  polyester: { tint: "#6a4a2d", roughness: 0.16, clearcoat: 0.35, env: 0.7, metalness: 0.02, smoke: 0.2 },
+  carbon: { tint: "#2a2a26", roughness: 0.1, clearcoat: 0.7, env: 1.0, metalness: 0.08, smoke: 0.38 },
+  nanocarbon: { tint: "#141618", roughness: 0.07, clearcoat: 1.0, env: 1.35, metalness: 0.06, smoke: 0.52 },
+  ceramic: { tint: "#0f2a24", roughness: 0.04, clearcoat: 1.2, env: 1.8, metalness: 0.03, smoke: 0.62 },
+};
+
 function useTintMaterial(vlt: number, film: Film, tinted: boolean) {
+  const look = FILM_LOOK[film.key];
   const mat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -36,20 +44,36 @@ function useTintMaterial(vlt: number, film: Film, tinted: boolean) {
     [],
   );
 
-  const target = useRef({ op: vignetteColor(vlt), color: new THREE.Color(film.tone) });
+  const target = useRef({
+    op: vignetteColor(vlt),
+    color: new THREE.Color(film.tone),
+    roughness: look.roughness,
+    clearcoat: look.clearcoat,
+    env: look.env,
+    metalness: look.metalness,
+  });
 
   useEffect(() => {
+    const l = FILM_LOOK[film.key];
     if (!tinted) {
       target.current.op = 0.1;
       target.current.color.set("#d7e8e2");
+      target.current.roughness = 0.05;
+      target.current.clearcoat = 0.8;
+      target.current.env = 1.1;
+      target.current.metalness = 0.02;
       return;
     }
     const darkness = Math.min(1, Math.max(0, (70 - vlt) / 65));
-    const privacyBoost = vlt <= 20 ? (20 - vlt) / 15 * 0.08 : 0;
+    const privacyBoost = vlt <= 20 ? ((20 - vlt) / 15) * 0.08 : 0;
     target.current.op = Math.min(0.985, vignetteColor(vlt) + privacyBoost);
-    const c = new THREE.Color(film.tone);
-    c.lerp(new THREE.Color("#010101"), 0.45 + darkness * 0.5);
+    const c = new THREE.Color(l.tint);
+    c.lerp(new THREE.Color("#010101"), l.smoke * 0.45 + darkness * 0.35);
     target.current.color.copy(c);
+    target.current.roughness = l.roughness;
+    target.current.clearcoat = l.clearcoat;
+    target.current.env = l.env;
+    target.current.metalness = l.metalness;
   }, [vlt, film, tinted]);
 
   useEffect(() => () => mat.dispose(), [mat]);
@@ -58,6 +82,10 @@ function useTintMaterial(vlt: number, film: Film, tinted: boolean) {
     const k = 1 - Math.exp(-9 * Math.min(dt, 0.1));
     mat.opacity = THREE.MathUtils.lerp(mat.opacity, target.current.op, k);
     mat.color.lerp(target.current.color, k);
+    mat.roughness = THREE.MathUtils.lerp(mat.roughness, target.current.roughness, k);
+    mat.clearcoat = THREE.MathUtils.lerp(mat.clearcoat, target.current.clearcoat, k);
+    mat.envMapIntensity = THREE.MathUtils.lerp(mat.envMapIntensity, target.current.env, k);
+    mat.metalness = THREE.MathUtils.lerp(mat.metalness, target.current.metalness, k);
   });
 
   return mat;
@@ -225,6 +253,7 @@ export interface CarModelProps {
   body: BodyKey;
   film: Film;
   frontVlt: number;
+  sideVlt: number;
   rearVlt: number;
   paint: string;
   tinted?: boolean;
@@ -234,6 +263,7 @@ export default function CarModel({
   body,
   film,
   frontVlt,
+  sideVlt,
   rearVlt,
   paint,
   tinted = true,
@@ -313,6 +343,7 @@ export default function CarModel({
   );
 
   const frontGlass = useTintMaterial(frontVlt, film, tinted);
+  const sideGlass = useTintMaterial(sideVlt, film, tinted);
   const rearGlass = useTintMaterial(rearVlt, film, tinted);
 
   const paintMat = useMemo(
@@ -732,8 +763,8 @@ export default function CarModel({
       <mesh geometry={rearGlassGeo} material={rearGlass} renderOrder={4} />
       {sideGlasses.map(({ side, front: fg, rear: rg }) => (
         <group key={`glass-${side}`}>
-          <mesh geometry={fg} material={frontGlass} renderOrder={4} />
-          <mesh geometry={rg} material={rearGlass} renderOrder={4} />
+          <mesh geometry={fg} material={sideGlass} renderOrder={4} />
+          <mesh geometry={rg} material={sideGlass} renderOrder={4} />
         </group>
       ))}
 

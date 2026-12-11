@@ -26,7 +26,7 @@ export default function Films() {
             <span>Películas</span>
           </div>
           <h2 className="section__title">
-            Cinco tecnologias.
+            Quatro tecnologias.
             <br />
             <em>Uma curva de luz.</em>
           </h2>

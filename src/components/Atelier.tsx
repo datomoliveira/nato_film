@@ -1,14 +1,10 @@
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import {
-  BODIES,
   FILMS,
   PAINTS,
   VLTS,
   VLT_INFO,
   WHATSAPP,
-  estimatePrice,
-  formatBRL,
-  type BodyKey,
   type FilmKey,
   type PaintKey,
   type Vlt,
@@ -19,38 +15,37 @@ import { Arrow, Ticks } from "./primitives";
 const CarStage = lazy(() => import("../three/CarStage"));
 
 const DEFAULTS = {
-  body: "sedan" as BodyKey,
   film: "ceramic" as FilmKey,
   front: 70 as Vlt,
+  side: 35 as Vlt,
   rear: 35 as Vlt,
   paint: "grafite" as PaintKey,
 };
 
 export default function Atelier() {
-  const [bodyKey, setBodyKey] = useState<BodyKey>(DEFAULTS.body);
   const [filmKey, setFilmKey] = useState<FilmKey>(DEFAULTS.film);
   const [frontVlt, setFrontVlt] = useState<Vlt>(DEFAULTS.front);
+  const [sideVlt, setSideVlt] = useState<Vlt>(DEFAULTS.side);
   const [rearVlt, setRearVlt] = useState<Vlt>(DEFAULTS.rear);
   const [paintKey, setPaintKey] = useState<PaintKey>(DEFAULTS.paint);
   const [compare, setCompare] = useState(true);
 
   const { ref: stageRef, near } = useNearViewport<HTMLDivElement>("720px 0px");
 
-  const body = BODIES.find((item) => item.key === bodyKey) ?? BODIES[0];
   const film = FILMS.find((item) => item.key === filmKey) ?? FILMS[3];
   const paint = PAINTS.find((item) => item.key === paintKey) ?? PAINTS[0];
-  const price = useMemo(() => estimatePrice(film, body), [film, body]);
 
   const frontLegal = frontVlt === 70;
+  const sideLegal = sideVlt >= 35;
   const rearLegal = rearVlt >= 35;
 
-  const message = `Olá, SOMBRA. Quero um orçamento: ${body.name}, película ${film.name}, dianteiro ${VLT_INFO[frontVlt].g} (${frontVlt}%) e traseiro ${VLT_INFO[rearVlt].g} (${rearVlt}%), pintura ${paint.name}.`;
+  const message = `Ol?, SOMBRA. Quero um or?amento: pel?cula ${film.name}, para-brisa ${VLT_INFO[frontVlt].g} (${frontVlt}%), laterais ${VLT_INFO[sideVlt].g} (${sideVlt}%), traseiro ${VLT_INFO[rearVlt].g} (${rearVlt}%), pintura ${paint.name}.`;
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 
   const reset = () => {
-    setBodyKey(DEFAULTS.body);
     setFilmKey(DEFAULTS.film);
     setFrontVlt(DEFAULTS.front);
+    setSideVlt(DEFAULTS.side);
     setRearVlt(DEFAULTS.rear);
     setPaintKey(DEFAULTS.paint);
     setCompare(true);
@@ -62,7 +57,7 @@ export default function Atelier() {
         <header className="atelier__head">
           <div className="section__label mono">
             <span className="num">03</span>
-            <span>Ateliê</span>
+            <span>Ateli?</span>
           </div>
           <h2>
             Veja antes
@@ -70,8 +65,8 @@ export default function Atelier() {
             <em>de colar.</em>
           </h2>
           <p>
-            Corpo, película, transmitância e pintura. Ajuste à vontade: o carro atualiza
-            em tempo real e o preço acompanha. Depois é só fechar no WhatsApp.
+            Pel?cula, transmit?ncia e pintura. Ajuste ? vontade: o carro atualiza
+            em tempo real. Depois ? s? fechar no WhatsApp.
           </p>
         </header>
 
@@ -82,7 +77,7 @@ export default function Atelier() {
               <div className="atelier__stage-top">
                 <span className="atelier__badge">
                   <span className="dot" aria-hidden="true" />
-                  Ao vivo · 3D
+                  Ao vivo ? 3D
                 </span>
                 <span className="atelier__badge">Arraste para girar</span>
               </div>
@@ -91,15 +86,16 @@ export default function Atelier() {
                 <Suspense
                   fallback={
                     <div className="stage-loading">
-                      <span>Montando o estúdio</span>
+                      <span>Montando o est?dio</span>
                     </div>
                   }
                 >
                   <CarStage
                     className="stage-canvas"
-                    body={bodyKey}
+                    body="suv"
                     film={film}
                     frontVlt={frontVlt}
+                    sideVlt={sideVlt}
                     rearVlt={rearVlt}
                     paint={paint.hex}
                     tinted={!compare}
@@ -107,22 +103,22 @@ export default function Atelier() {
                 </Suspense>
               ) : (
                 <div className="stage-loading">
-                  <span>Montando o estúdio</span>
+                  <span>Montando o est?dio</span>
                 </div>
               )}
 
-              <dl className="atelier__readout" aria-label="Configuração atual">
+              <dl className="atelier__readout" aria-label="Configura??o atual">
                 <div>
-                  <dt>Corpo</dt>
-                  <dd>{body.name}</dd>
-                </div>
-                <div>
-                  <dt>Película</dt>
+                  <dt>Pel?cula</dt>
                   <dd>{film.short}</dd>
                 </div>
                 <div>
-                  <dt>Dianteiro</dt>
+                  <dt>Para-brisa</dt>
                   <dd>{VLT_INFO[frontVlt].g}</dd>
+                </div>
+                <div>
+                  <dt>Laterais</dt>
+                  <dd>{VLT_INFO[sideVlt].g}</dd>
                 </div>
                 <div>
                   <dt>Traseiro</dt>
@@ -130,7 +126,7 @@ export default function Atelier() {
                 </div>
               </dl>
 
-                            <button
+              <button
                 type="button"
                 className="compare"
                 aria-pressed={!compare}
@@ -141,7 +137,7 @@ export default function Atelier() {
               </button>
             </div>
 
-            <aside className="atelier__controls" aria-label="Configurador de película">
+            <aside className="atelier__controls" aria-label="Configurador de pel?cula">
               <div className="cfg-head">
                 <span className="mono">Configurador / 01</span>
                 <button type="button" className="cfg-reset" onClick={reset}>
@@ -152,29 +148,8 @@ export default function Atelier() {
               <div className="cfg-scroll">
                 <div className="cfg-group">
                   <div className="cfg-group__head">
-                    <span className="mono">01 / Carroceria</span>
-                    <span>{body.example}</span>
-                  </div>
-                  <div className="seg">
-                    {BODIES.map((item) => (
-                      <button
-                        type="button"
-                        key={item.key}
-                        className="seg-btn"
-                        aria-pressed={item.key === bodyKey}
-                        onClick={() => setBodyKey(item.key)}
-                      >
-                        <strong>{item.name}</strong>
-                        <span>{item.example}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="cfg-group">
-                  <div className="cfg-group__head">
-                    <span className="mono">02 / Película</span>
-                    <span>IR {film.ir}% · TSER {film.tser}%</span>
+                    <span className="mono">01 / Pel?cula</span>
+                    <span>IR {film.ir}% ? TSER {film.tser}%</span>
                   </div>
                   <div className="films-pick">
                     {FILMS.map((item) => (
@@ -198,7 +173,7 @@ export default function Atelier() {
                         </span>
                         <span className="film-pick__ir">IR {item.ir}%</span>
                         <span className="film-pick__tick" aria-hidden="true">
-                          ✓
+                          ?
                         </span>
                       </button>
                     ))}
@@ -207,14 +182,14 @@ export default function Atelier() {
 
                 <div className="cfg-group">
                   <div className="cfg-group__head">
-                    <span className="mono">03 / Transmitância</span>
-                    <span>VLT · escala G</span>
+                    <span className="mono">02 / Transmit?ncia</span>
+                    <span>VLT ? escala G</span>
                   </div>
                   <div className="vlt-rows">
                     <div className="vlt-row">
                       <div className="vlt-row__label">
-                        <span>Dianteiro + para-brisa</span>
-                        <b>{VLT_INFO[frontVlt].g} · {frontVlt}%</b>
+                        <span>Para-brisa</span>
+                        <b>{VLT_INFO[frontVlt].g} ? {frontVlt}%</b>
                       </div>
                       <div className="seg seg--vlt">
                         {VLTS.map((vlt) => (
@@ -240,8 +215,35 @@ export default function Atelier() {
 
                     <div className="vlt-row">
                       <div className="vlt-row__label">
-                        <span>Traseiro + vidro traseiro</span>
-                        <b>{VLT_INFO[rearVlt].g} · {rearVlt}%</b>
+                        <span>Vidros laterais</span>
+                        <b>{VLT_INFO[sideVlt].g} ? {sideVlt}%</b>
+                      </div>
+                      <div className="seg seg--vlt">
+                        {VLTS.map((vlt) => (
+                          <button
+                            type="button"
+                            key={vlt}
+                            className="seg-btn seg-btn--vlt"
+                            aria-pressed={vlt === sideVlt}
+                            title={VLT_INFO[vlt].note}
+                            onClick={() => {
+                              setSideVlt(vlt);
+                              setCompare(false);
+                            }}
+                          >
+                            <strong>{VLT_INFO[vlt].g}</strong>
+                            <span className="mini" aria-hidden="true">
+                              <i style={{ transform: `scaleX(${vlt / 100})` }} />
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="vlt-row">
+                      <div className="vlt-row__label">
+                        <span>Vidro traseiro</span>
+                        <b>{VLT_INFO[rearVlt].g} ? {rearVlt}%</b>
                       </div>
                       <div className="seg seg--vlt">
                         {VLTS.map((vlt) => (
@@ -273,8 +275,19 @@ export default function Atelier() {
                     <span className="dot" aria-hidden="true" />
                     <span>
                       {frontLegal
-                        ? "Dianteira legal · mínimo de 70% de VLT (CONTRAN 960/2022)."
-                        : "Dianteira fora da norma · o mínimo legal é G70 (70% de VLT)."}
+                        ? "Para-brisa legal ? m?nimo de 70% de VLT (CONTRAN 960/2022)."
+                        : "Para-brisa fora da norma ? o m?nimo legal ? G70 (70% de VLT)."}
+                    </span>
+                  </div>
+                  <div
+                    className={`cfg-compliance${sideLegal ? "" : " cfg-compliance--warn"}`}
+                    style={{ marginTop: 5 }}
+                  >
+                    <span className="dot" aria-hidden="true" />
+                    <span>
+                      {sideLegal
+                        ? "Laterais dentro da refer?ncia comum ? G35 ou mais claro."
+                        : "Laterais muito escuras ? confira a legisla??o para sua regi?o."}
                     </span>
                   </div>
                   <div
@@ -284,15 +297,15 @@ export default function Atelier() {
                     <span className="dot" aria-hidden="true" />
                     <span>
                       {rearLegal
-                        ? "Traseira legal · mínimo de 28% de VLT quando há retrovisores externos."
-                        : "Traseira fora da norma · use G35 ou mais claro (mínimo 28%)."}
+                        ? "Traseiro legal ? m?nimo de 28% de VLT quando h? retrovisores externos."
+                        : "Traseiro fora da norma ? use G35 ou mais claro (m?nimo 28%)."}
                     </span>
                   </div>
                 </div>
 
                 <div className="cfg-group">
                   <div className="cfg-group__head">
-                    <span className="mono">04 / Pintura</span>
+                    <span className="mono">03 / Pintura</span>
                     <span>{paint.name}</span>
                   </div>
                   <div className="paint-row">
@@ -313,17 +326,6 @@ export default function Atelier() {
               </div>
 
               <div className="cfg-foot">
-                <div className="cfg-price">
-                  <div className="cfg-price__label">
-                    Estimativa
-                    <br />
-                    instalação inclusa
-                  </div>
-                  <div className="cfg-price__value">
-                    {formatBRL(price)}
-                    <small>à vista · 6x sem juros</small>
-                  </div>
-                </div>
                 <a
                   className="btn btn--primary btn--block"
                   href={waHref}
@@ -333,8 +335,8 @@ export default function Atelier() {
                   Fechar no WhatsApp <Arrow />
                 </a>
                 <p className="cfg-disclaimer">
-                  Valor de referência para {body.name.toLowerCase()} em {film.name.toLowerCase()}.
-                  Confirmado após diagnóstico e medição dos vidros.
+                  Configura??o enviada para or?amento no WhatsApp. Valores e disponibilidade
+                  confirmados ap?s diagn?stico e medi??o dos vidros.
                 </p>
               </div>
             </aside>

@@ -37,6 +37,7 @@ export interface CarStageProps {
   body: BodyKey;
   film: Film;
   frontVlt: number;
+  sideVlt: number;
   rearVlt: number;
   paint: string;
   tinted?: boolean;
@@ -47,6 +48,7 @@ export default function CarStage({
   body,
   film,
   frontVlt,
+  sideVlt,
   rearVlt,
   paint,
   tinted = true,
@@ -84,6 +86,7 @@ export default function CarStage({
               body={body}
               film={film}
               frontVlt={frontVlt}
+              sideVlt={sideVlt}
               rearVlt={rearVlt}
               paint={paint}
               tinted={tinted}
