@@ -22,15 +22,15 @@ function useTintMaterial(vlt: number, film: Film, tinted: boolean) {
         color: new THREE.Color(film.tone),
         transparent: true,
         opacity: vignetteColor(vlt),
-        roughness: 0.035,
-        metalness: 0,
-        clearcoat: 1,
-        clearcoatRoughness: 0.04,
-        envMapIntensity: 2.1,
+        roughness: 0.06,
+        metalness: 0.05,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: 1.2,
         side: THREE.DoubleSide,
         depthWrite: false,
         ior: 1.52,
-        specularIntensity: 1,
+        specularIntensity: 0.75,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -39,8 +39,17 @@ function useTintMaterial(vlt: number, film: Film, tinted: boolean) {
   const target = useRef({ op: vignetteColor(vlt), color: new THREE.Color(film.tone) });
 
   useEffect(() => {
-    target.current.op = tinted ? vignetteColor(vlt) : 0.12;
-    target.current.color.set(tinted ? film.tone : "#d3e6df");
+    if (!tinted) {
+      target.current.op = 0.1;
+      target.current.color.set("#d7e8e2");
+      return;
+    }
+    const darkness = Math.min(1, Math.max(0, (70 - vlt) / 65));
+    const privacyBoost = vlt <= 20 ? (20 - vlt) / 15 * 0.08 : 0;
+    target.current.op = Math.min(0.985, vignetteColor(vlt) + privacyBoost);
+    const c = new THREE.Color(film.tone);
+    c.lerp(new THREE.Color("#010101"), 0.45 + darkness * 0.5);
+    target.current.color.copy(c);
   }, [vlt, film, tinted]);
 
   useEffect(() => () => mat.dispose(), [mat]);
@@ -253,14 +262,14 @@ export default function CarModel({
   }, [spec, glassW, roofW]);
 
   const rearGlassGeo = useMemo(() => {
-    const wb = glassW - 0.22;
-    const wt = roofW - 0.12;
+    const wb = glassW - 0.18;
+    const wt = roofW - 0.08;
     return curvedGlassGeometry({
-      bl: [spec.rearBase - 0.02, spec.belt + 0.02, -wb / 2],
-      br: [spec.rearBase - 0.02, spec.belt + 0.02, wb / 2],
-      tl: [spec.roofRear - 0.02, spec.roof - 0.03, -wt / 2],
-      tr: [spec.roofRear - 0.02, spec.roof - 0.03, wt / 2],
-      bulge: [-0.035, 0.015, 0],
+      bl: [spec.rearBase - 0.06, spec.belt + 0.015, -wb / 2],
+      br: [spec.rearBase - 0.06, spec.belt + 0.015, wb / 2],
+      tl: [spec.roofRear - 0.045, spec.roof - 0.04, -wt / 2],
+      tr: [spec.roofRear - 0.045, spec.roof - 0.04, wt / 2],
+      bulge: [-0.055, 0.015, 0],
       segmentsU: 16,
       segmentsV: 8,
     });
@@ -279,33 +288,24 @@ export default function CarModel({
         return {
           side,
           front: curvedGlassGeometry({
-            bl: [spec.cowl + 0.05, spec.belt - 0.05, zBottomPillar],
-            br: [spec.bPillar - 0.022, spec.belt - 0.05, zBottomMid],
-            tl: [spec.wsTop + 0.055, spec.roof - 0.032, zTopPillar],
-            tr: [spec.bPillar - 0.022, spec.roof - 0.032, zTopMid],
+            bl: [spec.cowl + 0.05, spec.belt + 0.012, zBottomPillar],
+            br: [spec.bPillar - 0.028, spec.belt + 0.012, zBottomMid],
+            tl: [spec.wsTop + 0.055, spec.roof - 0.04, zTopPillar],
+            tr: [spec.bPillar - 0.028, spec.roof - 0.04, zTopMid],
             bulge: [0, 0, side * 0.003],
             segmentsU: 10,
             segmentsV: 6,
           }),
+          // Single rear side panel meets the backlight edges directly, avoiding
+          // a mismatched rectangular patch at the C-pillar.
           rear: curvedGlassGeometry({
-            bl: [spec.bPillar + 0.022, spec.belt - 0.05, zBottomMid],
-            br: [spec.rearBase + 0.2, spec.belt - 0.05, zBottomMid],
-            tl: [spec.bPillar + 0.022, spec.roof - 0.032, zTopMid],
-            tr: [spec.roofRear + 0.05, spec.roof - 0.032, zTopMid],
+            bl: [spec.bPillar + 0.028, spec.belt + 0.012, zBottomMid],
+            br: [spec.rearBase - 0.02, spec.belt + 0.02, zBottomPillar],
+            tl: [spec.bPillar + 0.028, spec.roof - 0.04, zTopMid],
+            tr: [spec.roofRear - 0.02, spec.roof - 0.03, zTopPillar],
             bulge: [0, 0, side * 0.003],
             segmentsU: 10,
             segmentsV: 6,
-          }),
-          // Painted C-pillar fills the gap between side rear glass and the
-          // backlight. Edges match both neighbors exactly to avoid seams.
-          cPillar: curvedGlassGeometry({
-            bl: [spec.rearBase + 0.2, spec.belt - 0.05, zBottomMid],
-            br: [spec.rearBase - 0.02, spec.belt + 0.02, zBottomPillar],
-            tl: [spec.roofRear + 0.05, spec.roof - 0.032, zTopMid],
-            tr: [spec.roofRear - 0.02, spec.roof - 0.03, zTopPillar],
-            bulge: [0, 0, side * 0.002],
-            segmentsU: 6,
-            segmentsV: 5,
           }),
         };
       }),
@@ -324,7 +324,6 @@ export default function CarModel({
         clearcoat: 1,
         clearcoatRoughness: 0.075,
         envMapIntensity: 1.5,
-        side: THREE.DoubleSide,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -450,7 +449,6 @@ export default function CarModel({
       sideGlasses.forEach((g) => {
         g.front.dispose();
         g.rear.dispose();
-        g.cPillar.dispose();
       });
     },
     [
@@ -535,8 +533,8 @@ export default function CarModel({
       <mesh geometry={bodyGeo} material={paintMat} castShadow receiveShadow />
 
       {/* chassis / underbody */}
-      <mesh position={[0, 0.19, 0]} material={trimMat}>
-        <boxGeometry args={[spec.L - 1.25, 0.17, spec.W - 0.5]} />
+      <mesh position={[0, 0.08, 0]} material={trimMat}>
+        <boxGeometry args={[spec.L - 1.25, 0.06, spec.W - 0.6]} />
       </mesh>
 
       {/* dark arch liners behind the wheels */}
@@ -576,14 +574,7 @@ export default function CarModel({
         <mesh key={`archlip-${l.key}`} geometry={l.geo} material={paintMat} castShadow />
       ))}
 
-      {/* cabin floor + headliner */}
-      <mesh
-        position={[(spec.cowl + spec.rearBase) / 2, spec.belt + 0.008, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={interiorMat}
-      >
-        <planeGeometry args={[Math.abs(spec.cowl - spec.rearBase) + 0.12, glassW - 0.12]} />
-      </mesh>
+      {/* cabin headliner */}
       <mesh
         position={[roofX, spec.roof - 0.06, 0]}
         rotation={[Math.PI / 2, 0, 0]}
@@ -592,63 +583,87 @@ export default function CarModel({
         <planeGeometry args={[roofLen, roofW - 0.06]} />
       </mesh>
 
-      {/* door cards give the cabin some depth behind the glass */}
-      {([1, -1] as const).map((side) => (
-        <RoundedBox
-          key={`card-${side}`}
-          args={[Math.abs(spec.cowl - spec.rearBase) - 0.24, 0.42, 0.035]}
-          radius={0.014}
-          smoothness={2}
-          position={[
-            (spec.cowl + spec.rearBase) / 2,
-            spec.belt + 0.18,
-            side * (glassW / 2 - 0.07),
-          ]}
-          material={interiorMat}
-        />
-      ))}
+
 
       {/* dashboard, wheel and seats */}
       <RoundedBox
-        args={[0.24, 0.14, glassW - 0.18]}
+        args={[0.16, 0.1, glassW - 0.24]}
         radius={0.04}
         smoothness={3}
-        position={[spec.cowl - 0.17, spec.belt + 0.1, 0]}
+        position={[spec.cowl - 0.36, spec.belt - 0.16, 0]}
         material={seatMat}
       />
-      <mesh
-        position={[spec.cowl - 0.24, spec.belt + 0.235, -0.35]}
-        rotation={[Math.PI / 2.35, 0, 0]}
-        material={trimMat}
-      >
-        <torusGeometry args={[0.115, 0.016, 8, 26]} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <group key={`seat-${side}`}>
-          <RoundedBox
-            args={[0.26, 0.3, 0.22]}
-            radius={0.06}
-            smoothness={3}
-            position={[spec.cowl - 0.66, spec.belt + 0.25, side * 0.36]}
-            rotation={[0.12, 0, 0]}
-            material={seatMat}
-          />
-          <RoundedBox
-            args={[0.34, 0.12, 0.44]}
-            radius={0.045}
-            smoothness={3}
-            position={[spec.cowl - 0.61, spec.belt + 0.1, side * 0.36]}
-            material={seatMat}
-          />
-        </group>
-      ))}
-      <RoundedBox
-        args={[0.24, 0.26, glassW - 0.42]}
-        radius={0.05}
-        smoothness={3}
-        position={[spec.rearBase + 0.36, spec.belt + 0.23, 0]}
-        material={seatMat}
-      />
+      <group position={[spec.cowl - 0.5, spec.belt - 0.1, -0.33]} rotation={[0, 0, -0.24]}>
+        <mesh rotation={[0, Math.PI / 2, 0]} material={trimMat}>
+          <torusGeometry args={[0.092, 0.013, 12, 28]} />
+        </mesh>
+        <mesh rotation={[0, Math.PI / 2, 0]} material={trimMat}>
+          <cylinderGeometry args={[0.024, 0.024, 0.02, 16]} />
+        </mesh>
+        <mesh position={[0.05, -0.03, 0]} rotation={[0, 0, Math.PI / 2]} material={trimMat}>
+          <cylinderGeometry args={[0.01, 0.01, 0.1, 10]} />
+        </mesh>
+      </group>
+      {[-1, 1].map((side) => {
+        const seatY = spec.belt - 0.46;
+        return (
+          <group key={`seat-front-${side}`}>
+            <RoundedBox
+              args={[0.34, 0.075, 0.34]}
+              radius={0.035}
+              smoothness={3}
+              position={[spec.cowl - 0.84, seatY, side * 0.34]}
+              material={seatMat}
+            />
+            <RoundedBox
+              args={[0.1, 0.3, 0.3]}
+              radius={0.05}
+              smoothness={3}
+              position={[spec.cowl - 1.0, seatY + 0.18, side * 0.34]}
+              rotation={[0, 0, -0.18]}
+              material={seatMat}
+            />
+            <RoundedBox
+              args={[0.06, 0.11, 0.15]}
+              radius={0.03}
+              smoothness={3}
+              position={[spec.cowl - 1.03, seatY + 0.39, side * 0.34]}
+              rotation={[0, 0, -0.14]}
+              material={seatMat}
+            />
+          </group>
+        );
+      })}
+      {[-1, 1].map((side) => {
+        const seatY = spec.belt - 0.46;
+        return (
+          <group key={`seat-rear-${side}`}>
+            <RoundedBox
+              args={[0.32, 0.075, 0.32]}
+              radius={0.035}
+              smoothness={3}
+              position={[spec.bPillar - 0.5, seatY, side * 0.3]}
+              material={seatMat}
+            />
+            <RoundedBox
+              args={[0.1, 0.28, 0.28]}
+              radius={0.05}
+              smoothness={3}
+              position={[spec.bPillar - 0.64, seatY + 0.17, side * 0.3]}
+              rotation={[0, 0, -0.14]}
+              material={seatMat}
+            />
+            <RoundedBox
+              args={[0.06, 0.1, 0.14]}
+              radius={0.03}
+              smoothness={3}
+              position={[spec.bPillar - 0.67, seatY + 0.37, side * 0.3]}
+              rotation={[0, 0, -0.1]}
+              material={seatMat}
+            />
+          </group>
+        );
+      })}
 
       {/* pillars */}
       {([1, -1] as const).map((side) => {
@@ -662,35 +677,21 @@ export default function CarModel({
             <Beam
               a={[spec.cowl + 0.05, spec.belt + 0.005, zAB]}
               b={[spec.wsTop + 0.055, spec.roof - 0.01, zAT]}
-              radius={0.05}
+              radius={0.04}
               material={paintMat}
             />
-            {/* B-pillar covers the front/rear side glass seam */}
+            {/* B-pillar divides front/rear side windows */}
             <Beam
               a={[spec.bPillar, spec.belt + 0.005, zB]}
               b={[spec.bPillar, spec.roof - 0.01, zT]}
-              radius={0.05}
+              radius={0.042}
               material={trimMat}
             />
           </group>
         );
       })}
 
-      {/* window sill trim */}
-      {([1, -1] as const).map((side) => (
-        <RoundedBox
-          key={`sill-${side}`}
-          args={[Math.abs(spec.cowl - spec.rearBase) + 0.02, 0.022, 0.026]}
-          radius={0.009}
-          smoothness={3}
-          position={[
-            (spec.cowl + spec.rearBase) / 2,
-            spec.belt + 0.006,
-            side * (glassW / 2 + 0.003),
-          ]}
-          material={trimMat}
-        />
-      ))}
+
 
       {/* roof */}
       <RoundedBox
@@ -729,9 +730,8 @@ export default function CarModel({
       {/* glass */}
       <mesh geometry={windshieldGeo} material={frontGlass} renderOrder={4} />
       <mesh geometry={rearGlassGeo} material={rearGlass} renderOrder={4} />
-      {sideGlasses.map(({ side, front: fg, rear: rg, cPillar }) => (
+      {sideGlasses.map(({ side, front: fg, rear: rg }) => (
         <group key={`glass-${side}`}>
-          <mesh geometry={cPillar} material={paintMat} renderOrder={3} />
           <mesh geometry={fg} material={frontGlass} renderOrder={4} />
           <mesh geometry={rg} material={rearGlass} renderOrder={4} />
         </group>

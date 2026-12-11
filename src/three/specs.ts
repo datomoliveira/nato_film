@@ -505,5 +505,7 @@ export function curvedGlassGeometry({
 }
 
 export function vignetteColor(vlt: number) {
-  return 0.13 + (1 - vlt / 100) * 0.8;
+  // 70% VLT = leve, 5% VLT = muito escuro (privacidade alta)
+  const t = Math.min(1, Math.max(0, (70 - vlt) / 65));
+  return 0.08 + Math.pow(t, 0.7) * 0.91;
 }

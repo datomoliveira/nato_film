@@ -64,50 +64,52 @@ export default function Hero({ ready }: { ready: boolean }) {
             </div>
           </div>
 
-          <div className="hero__stage">
-            <Ticks />
-            <span className="stage-badge stage-badge--tl">
-              <span className="dot" aria-hidden="true" /> Estúdio 01
-            </span>
-            <span className="stage-badge stage-badge--tr">3D · tempo real</span>
+          <div className="hero__visual">
+            <div className="hero__stage">
+              <Ticks />
+              <span className="stage-badge stage-badge--tl">
+                <span className="dot" aria-hidden="true" /> Estúdio 01
+              </span>
+              <span className="stage-badge stage-badge--tr">3D · tempo real</span>
 
-            {ready ? (
-              <Suspense
-                fallback={
-                  <div className="stage-loading">
-                    <span>Montando o estúdio</span>
-                  </div>
-                }
-              >
-                <CarStage
-                  className="stage-canvas"
-                  body={HERO_CAR.body}
-                  film={HERO_CAR.film}
-                  frontVlt={HERO_CAR.frontVlt}
-                  rearVlt={HERO_CAR.rearVlt}
-                  paint={HERO_CAR.paint}
-                />
-              </Suspense>
-            ) : (
-              <div className="stage-loading">
-                <span>Montando o estúdio</span>
-              </div>
-            )}
+              {ready ? (
+                <Suspense
+                  fallback={
+                    <div className="stage-loading">
+                      <span>Montando o estúdio</span>
+                    </div>
+                  }
+                >
+                  <CarStage
+                    className="stage-canvas"
+                    body={HERO_CAR.body}
+                    film={HERO_CAR.film}
+                    frontVlt={HERO_CAR.frontVlt}
+                    rearVlt={HERO_CAR.rearVlt}
+                    paint={HERO_CAR.paint}
+                  />
+                </Suspense>
+              ) : (
+                <div className="stage-loading">
+                  <span>Montando o estúdio</span>
+                </div>
+              )}
 
-            <dl className="stage-readout" aria-label="Película em exibição">
-              <div>
-                <dt>Dianteiro</dt>
-                <dd>G70 · 70%</dd>
-              </div>
-              <div>
-                <dt>Traseiro</dt>
-                <dd>G35 · 35%</dd>
-              </div>
-              <div>
-                <dt>Película</dt>
-                <dd>Nano Cerâmica</dd>
-              </div>
-            </dl>
+              <dl className="stage-readout" aria-label="Película em exibição">
+                <div>
+                  <dt>Dianteiro</dt>
+                  <dd>G70 · 70%</dd>
+                </div>
+                <div>
+                  <dt>Traseiro</dt>
+                  <dd>G35 · 35%</dd>
+                </div>
+                <div>
+                  <dt>Película</dt>
+                  <dd>Nano Cerâmica</dd>
+                </div>
+              </dl>
+            </div>
 
             <Specimen />
           </div>

@@ -760,6 +760,13 @@ ol {
 }
 
 /* hero stage -------------------------------------------------- */
+.hero__visual {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 .hero__stage {
   position: relative;
   border: 1px solid var(--line-strong);
@@ -890,42 +897,60 @@ ol {
   }
 }
 
-/* specimen card ----------------------------------------------- */
-.specimen {
+/* specimen cards --------------------------------------------- */
+.specimen-deck {
+  --card-w: min(320px, calc(100% - 16px));
+  --spread-step: min(220px, max(132px, calc((100% - var(--card-w)) / 2)));
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 100%;
+  min-height: 320px;
+  margin: 28px 0 0 0;
+  overflow: visible;
+}
+
+.specimen-card {
   position: absolute;
-  left: 18px;
-  bottom: 18px;
-  z-index: 6;
-  width: min(322px, calc(100% - 36px));
+  top: 0;
+  left: 0;
+  width: var(--card-w);
   background: var(--white);
   border: 1px solid var(--ink);
   padding: 13px;
   box-shadow: 16px 16px 0 -4px rgba(22, 21, 15, 0.1);
-  transform: rotate(-1.2deg);
-  transition: transform 0.5s var(--ease);
+  transform: translateX(calc(var(--i) * 10px)) translateY(calc(var(--i) * 8px)) rotate(calc(-1.2deg + (var(--i) * 0.6deg)));
+  transition: transform 0.45s var(--ease), box-shadow 0.35s ease, filter 0.35s ease;
+  transform-origin: left top;
 }
 
-.specimen:hover,
-.specimen:focus-within {
-  transform: rotate(0deg) translateY(-3px);
+.specimen-card:nth-child(1) { z-index: 1; }
+.specimen-card:nth-child(2) { z-index: 2; }
+.specimen-card:nth-child(3) { z-index: 3; }
+
+.specimen-card.is-active {
+  z-index: 5;
 }
 
-.specimen__leaf {
+.specimen-deck:hover .specimen-card,
+.specimen-deck:focus-within .specimen-card {
+  transform: translateX(calc(var(--i) * var(--spread-step))) translateY(0) rotate(0deg);
+  box-shadow: 12px 12px 0 -4px rgba(22, 21, 15, 0.1);
+}
+
+.specimen-deck:hover .specimen-card:hover,
+.specimen-deck:focus-within .specimen-card:focus-within {
+  transform: translateX(calc(var(--i) * var(--spread-step))) translateY(-6px) rotate(0deg);
+  z-index: 6;
+}
+
+.specimen-card__hit {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: var(--paper-2);
-  border: 1px solid var(--line-strong);
-  pointer-events: none;
-}
-
-.specimen__leaf--a {
-  background-image: linear-gradient(90deg, transparent 49.5%, var(--line) 50%, transparent 50.5%);
-  background-size: 100% 100%;
-}
-
-.specimen__leaf--b {
-  background: var(--paper-3);
+  z-index: 6;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
 .specimen__tabs {
@@ -933,6 +958,10 @@ ol {
   grid-template-columns: repeat(3, 1fr);
   gap: 3px;
   margin-bottom: 11px;
+}
+
+.specimen__tabs--single {
+  grid-template-columns: 1fr;
 }
 
 .specimen__tab {
@@ -963,13 +992,15 @@ ol {
   line-height: 1.2;
 }
 
-.specimen__tab[aria-pressed="true"] {
+.specimen__tab[aria-pressed="true"],
+.specimen__tab--static {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
 }
 
-.specimen__tab[aria-pressed="true"] span:first-child {
+.specimen__tab[aria-pressed="true"] span:first-child,
+.specimen__tab--static span:first-child {
   color: var(--acid);
 }
 
@@ -3162,9 +3193,12 @@ ol {
     max-width: 560px;
   }
 
+  .hero__visual {
+    margin-top: 6px;
+  }
+
   .hero__stage {
     min-height: 460px;
-    margin-top: 6px;
   }
 
   .hero__cue {
@@ -3350,28 +3384,25 @@ ol {
   }
 
   .hero__stage {
-    min-height: 430px;
+    min-height: 320px;
   }
 
-  .specimen {
-    position: relative;
-    left: auto;
-    bottom: auto;
+  .specimen-deck {
     width: auto;
-    margin: 180px 10px 10px;
-    transform: none;
-    box-shadow: 10px 10px 0 -3px rgba(22, 21, 15, 0.1);
+    min-height: 0;
+    margin: 16px 10px 0;
+    display: grid;
+    gap: 12px;
   }
 
-  .specimen:hover,
-  .specimen:focus-within {
+  .specimen-card,
+  .specimen-deck:hover .specimen-card,
+  .specimen-deck:focus-within .specimen-card,
+  .specimen-deck:hover .specimen-card:hover,
+  .specimen-deck:focus-within .specimen-card:focus-within {
+    position: relative;
+    width: auto;
     transform: none;
-  }
-
-  .hero__stage {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
   }
 
   .stage-readout {
@@ -3788,8 +3819,8 @@ ol {
 }
 
 @media (max-width: 420px) {
-  .hero__stage .specimen {
-    margin-top: 150px;
+  .specimen-deck {
+    margin-top: 14px;
   }
 
   .compare {

@@ -32,7 +32,7 @@ export default function Atelier() {
   const [frontVlt, setFrontVlt] = useState<Vlt>(DEFAULTS.front);
   const [rearVlt, setRearVlt] = useState<Vlt>(DEFAULTS.rear);
   const [paintKey, setPaintKey] = useState<PaintKey>(DEFAULTS.paint);
-  const [compare, setCompare] = useState(false);
+  const [compare, setCompare] = useState(true);
 
   const { ref: stageRef, near } = useNearViewport<HTMLDivElement>("720px 0px");
 
@@ -53,7 +53,7 @@ export default function Atelier() {
     setFrontVlt(DEFAULTS.front);
     setRearVlt(DEFAULTS.rear);
     setPaintKey(DEFAULTS.paint);
-    setCompare(false);
+    setCompare(true);
   };
 
   return (
@@ -130,14 +130,14 @@ export default function Atelier() {
                 </div>
               </dl>
 
-              <button
+                            <button
                 type="button"
                 className="compare"
-                aria-pressed={compare}
+                aria-pressed={!compare}
                 onClick={() => setCompare((value) => !value)}
               >
                 <span className="compare__switch" aria-hidden="true" />
-                {compare ? "Com película" : "Sem película"}
+                {compare ? "Aplicar pel?cula" : "Sem pel?cula"}
               </button>
             </div>
 
@@ -183,7 +183,10 @@ export default function Atelier() {
                         key={item.key}
                         className="film-pick"
                         aria-pressed={item.key === filmKey}
-                        onClick={() => setFilmKey(item.key)}
+                        onClick={() => {
+                          setFilmKey(item.key);
+                          setCompare(false);
+                        }}
                       >
                         <span className="film-pick__name">
                           <i
@@ -221,7 +224,10 @@ export default function Atelier() {
                             className="seg-btn seg-btn--vlt"
                             aria-pressed={vlt === frontVlt}
                             title={VLT_INFO[vlt].note}
-                            onClick={() => setFrontVlt(vlt)}
+                            onClick={() => {
+                              setFrontVlt(vlt);
+                              setCompare(false);
+                            }}
                           >
                             <strong>{VLT_INFO[vlt].g}</strong>
                             <span className="mini" aria-hidden="true">
@@ -245,7 +251,10 @@ export default function Atelier() {
                             className="seg-btn seg-btn--vlt"
                             aria-pressed={vlt === rearVlt}
                             title={VLT_INFO[vlt].note}
-                            onClick={() => setRearVlt(vlt)}
+                            onClick={() => {
+                              setRearVlt(vlt);
+                              setCompare(false);
+                            }}
                           >
                             <strong>{VLT_INFO[vlt].g}</strong>
                             <span className="mini" aria-hidden="true">

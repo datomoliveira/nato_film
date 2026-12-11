@@ -1,5 +1,5 @@
 export type BodyKey = "hatch" | "sedan" | "suv" | "pickup";
-export type FilmKey = "polyester" | "carbon" | "nanocarbon" | "ceramic" | "hybrid";
+export type FilmKey = "polyester" | "carbon" | "nanocarbon" | "ceramic";
 export type PaintKey = "grafite" | "areia" | "oliva";
 
 export interface Film {
@@ -94,24 +94,7 @@ export const FILMS: Film[] = [
       "A referência térmica. Rejeita infravermelho sem metal, mantém a cor e não interfere em nada.",
     best: "Conforto real no Brasil, sem escurecer demais.",
     rank: "04 / PREMIUM",
-  },
-  {
-    key: "hybrid",
-    name: "Híbrida",
-    short: "H",
-    tech: "Cerâmica + carbono",
-    ir: 94,
-    uv: 99.9,
-    tser: 77,
-    warranty: 10,
-    basePrice: 1590,
-    tone: "#101615",
-    sheen: "#8fa39a",
-    blurb:
-      "Camadas alternadas de cerâmica e carbono. O topo da curva: máxima rejeição, cor imóvel.",
-    best: "Carro premium, longas viagens, vidro panorâmico.",
-    rank: "05 / ASSINATURA",
-  },
+  }
 ];
 
 export const BODIES: Body[] = [
